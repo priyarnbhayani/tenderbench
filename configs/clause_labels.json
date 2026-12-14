@@ -1,0 +1,20 @@
+{
+  "labels": [
+    "administrative_overview",
+    "scope_deliverables",
+    "value_timeline",
+    "submission",
+    "evaluation",
+    "eligibility_compliance",
+    "contact"
+  ],
+  "description": {
+    "administrative_overview": "General notice metadata, procedural overview, and non-decision-critical descriptive content.",
+    "scope_deliverables": "Scope of work, outputs, lots, deliverables, service descriptions.",
+    "value_timeline": "Estimated value, dates, duration, extension, timeline and contract term details.",
+    "submission": "Submission method, portal, tender submission deadline, enquiry deadline, electronic submission.",
+    "evaluation": "Award criteria, scoring, weighting, quality-price-social value evaluation information.",
+    "eligibility_compliance": "Participation conditions, legal/technical capacity, exclusions, performance risks, compliance clauses.",
+    "contact": "Contact details, contracting authority identity, email, website, contact organisation."
+  }
+}

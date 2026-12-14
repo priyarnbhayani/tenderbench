@@ -1,0 +1,8 @@
+Given extracted requirements and source evidence, identify:
+- missing critical information
+- strict mandatory constraints
+- ambiguous clauses
+- disqualification risks
+- conflicting dates or instructions
+
+Return concise, structured bullet points.

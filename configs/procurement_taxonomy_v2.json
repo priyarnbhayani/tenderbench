@@ -1,0 +1,32 @@
+{
+  "document_families": [
+    "tender notice",
+    "rfp instructions",
+    "technical requirements",
+    "evaluation methodology",
+    "pricing / commercial terms",
+    "compliance / eligibility",
+    "contractual clauses",
+    "annexes / forms / templates",
+    "bidder clarifications / q&a",
+    "award / result notice"
+  ],
+  "label_mapping": {
+    "administrative_overview": "tender notice",
+    "contact": "bidder clarifications / q&a",
+    "submission": "rfp instructions",
+    "scope_deliverables": "technical requirements",
+    "evaluation": "evaluation methodology",
+    "eligibility_compliance": "compliance / eligibility",
+    "value_timeline": "pricing / commercial terms"
+  },
+  "risk_dimensions": [
+    "deadline_risk",
+    "submission_risk",
+    "evaluation_risk",
+    "eligibility_risk",
+    "pricing_risk",
+    "contractual_risk",
+    "ambiguity_risk"
+  ]
+}

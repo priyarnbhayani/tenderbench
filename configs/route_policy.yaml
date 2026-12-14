@@ -1,0 +1,68 @@
+route_profiles:
+  cheap:
+    use_llm: false
+    use_reranking: false
+    top_k_keyword: 4
+    top_k_vector: 4
+    top_k_final: 4
+    compute_units: 1
+  standard:
+    use_llm: false
+    use_reranking: true
+    top_k_keyword: 6
+    top_k_vector: 6
+    top_k_final: 6
+    compute_units: 2
+  expensive:
+    use_llm: true
+    use_reranking: true
+    top_k_keyword: 10
+    top_k_vector: 10
+    top_k_final: 8
+    compute_units: 4
+
+query_label_hints:
+  submission:
+    - submission
+    - submitted
+    - deadline
+    - enquiry
+    - portal
+    - electronically
+  evaluation:
+    - award criteria
+    - evaluation
+    - weighting
+    - score
+    - social value
+  eligibility_compliance:
+    - participation
+    - eligibility
+    - legal
+    - financial
+    - technical ability
+    - risks
+    - compliance
+    - exclusions
+  value_timeline:
+    - estimated value
+    - contract value
+    - duration
+    - dates
+    - extension
+    - contract term
+  contact:
+    - contact
+    - email
+    - authority
+    - organisation
+  scope_deliverables:
+    - lots
+    - lot
+    - supplier
+    - suppliers
+    - scope
+    - deliverables
+    - provide
+    - services
+    - requirements

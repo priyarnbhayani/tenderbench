@@ -1,0 +1,8 @@
+Score a generated answer from 1 to 5 on:
+- correctness
+- groundedness
+- completeness
+- citation correctness
+- format adherence
+
+Return JSON with criterion scores and one short rationale.

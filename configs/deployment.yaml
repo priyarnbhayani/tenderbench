@@ -1,0 +1,22 @@
+service:
+  api_host: 0.0.0.0
+  api_port: 8000
+  cache_dir: .cache/tenderbench
+  log_level: INFO
+  mode: cpu
+model_registry:
+  default_reranker: neural_reranker
+  fallback_reranker: lexical_only
+  route_classifier: route_classifier.joblib
+  field_detectors:
+    - contains_deadline_detector.joblib
+    - contains_portal_or_email_detector.joblib
+    - contains_evaluation_detector.joblib
+    - contains_eligibility_detector.joblib
+    - contains_value_or_duration_detector.joblib
+runtime:
+  enable_llm: false
+  enable_transformer_reranker: false
+  enable_cache: true
+  manual_review_threshold: 0.32
+  contradiction_escalation: true

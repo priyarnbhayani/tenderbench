@@ -1,0 +1,39 @@
+{
+  "fine_labels": [
+    "administrative_overview",
+    "contact",
+    "eligibility_compliance",
+    "evaluation",
+    "scope_deliverables",
+    "submission",
+    "value_timeline"
+  ],
+  "merged_labels": [
+    "admin_contact",
+    "submission_timeline",
+    "scope_deliverables",
+    "evaluation",
+    "eligibility_compliance"
+  ],
+  "merge_map": {
+    "administrative_overview": "admin_contact",
+    "contact": "admin_contact",
+    "submission": "submission_timeline",
+    "value_timeline": "submission_timeline",
+    "scope_deliverables": "scope_deliverables",
+    "evaluation": "evaluation",
+    "eligibility_compliance": "eligibility_compliance"
+  },
+  "route_map": {
+    "admin_contact": "cheap",
+    "submission_timeline": "standard",
+    "scope_deliverables": "standard",
+    "evaluation": "expensive",
+    "eligibility_compliance": "expensive"
+  },
+  "confidence_thresholds": {
+    "fine": 0.85,
+    "merged": 0.8,
+    "route": 0.75
+  }
+}

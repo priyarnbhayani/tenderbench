@@ -1,0 +1,42 @@
+{
+  "document_families": [
+    "tender notice",
+    "request for proposal",
+    "request for quotation",
+    "request for information",
+    "evaluation methodology",
+    "pricing / commercial terms",
+    "technical requirements",
+    "compliance / eligibility",
+    "contractual clauses",
+    "annexes / forms / templates",
+    "bidder Q&A / clarifications",
+    "contract award",
+    "planning notice",
+    "preliminary market engagement"
+  ],
+  "chunk_labels": [
+    "tender_notice",
+    "rfp_instructions",
+    "technical_requirements",
+    "evaluation_methodology",
+    "pricing_commercial_terms",
+    "compliance_eligibility",
+    "contractual_clauses",
+    "annex_forms_templates",
+    "bidder_questions_clarifications",
+    "award_or_result_notice",
+    "contact_submission",
+    "timeline_deadlines",
+    "scope_deliverables"
+  ],
+  "risk_dimensions": [
+    "deadline_risk",
+    "eligibility_risk",
+    "submission_risk",
+    "pricing_risk",
+    "evaluation_risk",
+    "contractual_risk",
+    "ambiguity_risk"
+  ]
+}

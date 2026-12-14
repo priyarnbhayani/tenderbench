@@ -1,0 +1,19 @@
+{
+  "core_fields": [
+    "tender_title",
+    "issuing_authority",
+    "submission_deadline",
+    "submission_method",
+    "portal_or_email",
+    "contract_duration",
+    "estimated_value",
+    "contact_details",
+    "scope_summary",
+    "evaluation_criteria",
+    "eligibility_criteria",
+    "mandatory_certifications",
+    "deliverables",
+    "penalties_or_compliance_clauses",
+    "clarification_window"
+  ]
+}

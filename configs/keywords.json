@@ -1,0 +1,45 @@
+{
+  "deadline": [
+    "deadline",
+    "closing date",
+    "submission date",
+    "return date",
+    "responses by"
+  ],
+  "submission": [
+    "submit",
+    "submission",
+    "portal",
+    "email",
+    "e-tender",
+    "return documents"
+  ],
+  "evaluation": [
+    "evaluation criteria",
+    "award criteria",
+    "quality",
+    "price",
+    "scoring"
+  ],
+  "eligibility": [
+    "eligibility",
+    "supplier",
+    "bidder",
+    "tenderer",
+    "selection questionnaire"
+  ],
+  "certification": [
+    "ISO",
+    "certification",
+    "accreditation",
+    "security clearance"
+  ],
+  "risk": [
+    "mandatory",
+    "must",
+    "shall",
+    "failure to",
+    "non-compliance",
+    "disqualification"
+  ]
+}
