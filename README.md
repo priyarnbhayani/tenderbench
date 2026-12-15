@@ -1,6 +1,8 @@
 # TenderBench
 
-In the first run, 111 of 120 questions had the same wording as a question about another tender. A search for a closing date could easily find the right kind of answer in the wrong contract. TenderBench now searches one tender at a time and checks how much of the supporting text it finds. It accompanies [RFP Document Intelligence](https://github.com/priyarnbhayani/rfp-intelligence) and evaluates retrieval and extraction separately.
+A question like “When do bids close?” comes up in many tenders. In the first run, 111 of 120 questions were worded exactly the same way for more than one tender. A search across the whole collection could return a genuine deadline for the wrong contract.
+
+TenderBench now searches one tender at a time. It’s a companion to [RFP Document Intelligence](https://github.com/priyarnbhayani/rfp-intelligence) that scores how well the system finds passages and extracts answers.
 
 Use a separate Python environment and install dependencies with `python -m pip install -r requirements.txt`.
 
