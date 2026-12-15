@@ -69,13 +69,13 @@ class HybridRetriever:
         bm25_hits = {c.chunk_id: s for c, s in self.bm25.search(query, top_k=top_k_keyword)}
         vec_hits = {
             item['chunk'].chunk_id: item
-            for item in self.vector_index.query(query, top_k=top_k_vector)
+            for item in (self.vector_index.query(query, top_k=top_k_vector) if top_k_vector else [])
         }
 
         all_ids = set(bm25_hits) | set(vec_hits)
         id_to_chunk = {c.chunk_id: c for c in self.chunks}
         results = []
-        for cid in all_ids:
+        for cid in sorted(all_ids):
             keyword_score = bm25_hits.get(cid, 0.0)
             vec = vec_hits.get(cid, {})
             vector_score = vec.get('vector_score', 0.0)

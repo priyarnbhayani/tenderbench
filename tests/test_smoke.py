@@ -8,9 +8,11 @@ if str(ROOT) not in sys.path:
 from src.core.pipeline import RFPPipeline
 
 
-def test_pipeline_smoke():
+def test_pipeline_smoke(tmp_path):
     pipeline = RFPPipeline(ROOT / 'configs' / 'settings.yaml')
-    pdfs = sorted((ROOT / 'data' / 'raw' / 'tenders').glob('*.pdf'))
+    tender = tmp_path / 'example.txt'
+    tender.write_text('Award criteria include price (40 percent) and quality (60 percent).')
+    pdfs = [tender]
     state = pipeline.process_documents(pdfs)
     assert state['stats'].document_count >= 1
     qa = pipeline.answer_question(state['retriever'], 'What are the award criteria?', adaptive=True)

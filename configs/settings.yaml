@@ -11,7 +11,7 @@ use_reranking: true
 use_llm_answering: false
 max_evidence_items: 5
 
-embedding_backend: auto
+embedding_backend: lexical
 embedding_force_cpu: true
 embedding_model_local: all-MiniLM-L6-v2
 embedding_model_openai: text-embedding-3-small

@@ -33,8 +33,11 @@ def collect_eval_docs(corpus_mode: str = 'full_repo', max_docs: int | None = Non
     return docs
 
 
-def build_benchmark_frame(size: int = 120, seed: int = 42) -> pd.DataFrame:
+def build_benchmark_frame(size: int = 120, seed: int = 42, filenames=None) -> pd.DataFrame:
     qdf = pd.read_csv(ROOT / 'data' / 'annotations' / 'questions_gold.csv')
+    if filenames is not None:
+        qdf = qdf[qdf.filename.isin(filenames)]
+    (ROOT / 'data' / 'processed').mkdir(parents=True, exist_ok=True)
     qdf = qdf[qdf['answerability'] == 'answerable'].copy()
     qdf = qdf[qdf['evidence_chunk_id'].notna()].copy()
     qdf = qdf.drop_duplicates(subset=['qid']).reset_index(drop=True)
@@ -93,10 +96,14 @@ def dcg_at_k(grades: list[float], k: int = 5) -> float:
 
 
 def metrics_for_hits(hits, relevant_grades: dict[str, float], target_id: str, k_values=(1, 3, 5)) -> dict[str, float]:
-    relevant_ids = set(relevant_grades.keys()) or {target_id}
+    relevant_grades = {target_id: 1.0, **relevant_grades}
+    relevant_ids = set(relevant_grades)
     rows: dict[str, float] = {}
     for k in k_values:
-        rows[f'recall_at_{k}'] = float(any(h.chunk.chunk_id in relevant_ids for h in hits[:k]))
+        found = {h.chunk.chunk_id for h in hits[:k]} & relevant_ids
+        rows[f'hit_at_{k}'] = float(bool(found))
+        rows[f'target_hit_at_{k}'] = float(target_id in found)
+        rows[f'recall_at_{k}'] = len(found) / len(relevant_ids)
     rr = 0.0
     for rank, h in enumerate(hits[:5], start=1):
         if h.chunk.chunk_id in relevant_ids:
@@ -126,6 +133,8 @@ def summarise_mode(df: pd.DataFrame, system_name: str) -> dict:
     summary = {
         'system': system_name,
         'questions': int(len(df)),
+        'hit_at_3': float(df.hit_at_3.mean()),
+        'target_hit_at_3': float(df.target_hit_at_3.mean()),
         'recall_at_1': float(df['recall_at_1'].mean()),
         'recall_at_3': float(df['recall_at_3'].mean()),
         'recall_at_5': float(df['recall_at_5'].mean()),
@@ -148,17 +157,30 @@ def evaluate(benchmark_size: int = 120, corpus_mode: str = 'full_repo', max_docs
 
     pipeline = RFPPipeline(ROOT / 'configs' / 'settings.yaml')
     docs = collect_eval_docs(corpus_mode=corpus_mode, max_docs=max_docs)
-    state = pipeline.process_documents(docs)
-    retriever = state['retriever']
-
-    benchmark = build_benchmark_frame(size=benchmark_size, seed=seed)
+    paths = {path.name: path for path in docs}
+    if not docs or len(paths) != len(docs):
+        raise ValueError('Provide documents with unique filenames.')
+    benchmark = build_benchmark_frame(size=benchmark_size, seed=seed, filenames=paths.keys())
+    if benchmark.empty:
+        raise ValueError('No matching answerable questions.')
+    indexes = {}
     relevance_lookup = build_relevance_lookup()
 
     mode_rows = {m: [] for m in ['bm25_only', 'hybrid', 'hybrid_reranker', 'adaptive_abstention']}
 
     for item in benchmark.itertuples():
-        relevant_grades = relevance_lookup.get(item.qid, {item.evidence_chunk_id: 1.0})
-        relevant_ids = set(relevant_grades.keys()) or {item.evidence_chunk_id}
+        if item.filename not in indexes:
+            state = pipeline.process_documents([paths[item.filename]])
+            ids = {chunk.chunk_id for chunk in state['chunks']}
+            if len(ids) != len(state['chunks']):
+                raise ValueError(f'Duplicate chunk identifiers in {item.filename}')
+            indexes[item.filename] = state['retriever'], ids
+        retriever, ids = indexes[item.filename]
+        if item.evidence_chunk_id not in ids:
+            raise ValueError(f'Missing reference chunk for {item.qid}')
+        relevant_grades = {cid: grade for cid, grade in relevance_lookup.get(item.qid, {}).items() if cid in ids}
+        relevant_grades.setdefault(item.evidence_chunk_id, 1.0)
+        relevant_ids = set(relevant_grades)
 
         mode_specs = {
             'bm25_only': {'top_k_keyword': 10, 'top_k_vector': 0, 'top_k_final': 6, 'use_reranking': False, 'compute_units': 1.0, 'route_name': 'bm25_only'},
@@ -181,9 +203,7 @@ def evaluate(benchmark_size: int = 120, corpus_mode: str = 'full_repo', max_docs
                 use_llm=False,
                 route_meta={
                     'route_name': spec['route_name'],
-                    'risk_weight': int(item.risk_weight),
                     'compute_units': spec['compute_units'],
-                    'preferred_clause': item.expected_clause,
                 },
             )
             latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -254,9 +274,9 @@ def evaluate(benchmark_size: int = 120, corpus_mode: str = 'full_repo', max_docs
     reranked_like = win_df[win_df['system'] == 'Hybrid + reranker'].iloc[0]
     adaptive_like = win_df[win_df['system'] == 'Hybrid + reranker + abstention'].iloc[0]
     thesis_summary = {
-        'benchmark_questions': int(benchmark_size),
+        'benchmark_questions': len(benchmark),
         'corpus_mode': corpus_mode,
-        'loaded_documents': int(state['stats'].document_count),
+        'loaded_documents': len(indexes),
         'static_recall_at_3': float(static_like['recall_at_3']),
         'reranked_recall_at_3': float(reranked_like['recall_at_3']),
         'adaptive_recall_at_3': float(adaptive_like['recall_at_3']),
@@ -289,7 +309,7 @@ def evaluate(benchmark_size: int = 120, corpus_mode: str = 'full_repo', max_docs
         {'metric': 'manual_review_escalation_rate', 'value': float((detailed_frames['adaptive_abstention']['abstention_rate'] | (detailed_frames['adaptive_abstention']['contradiction_count'] > 0)).mean()), 'note': 'abstained or contradiction-flagged cases'},
     ])
     trust_eval.to_csv(RESULTS_DIR / 'trust_evaluation.csv', index=False)
-    (RESULTS_DIR / 'trust_evaluation_summary.json').write_text(json.dumps({'status': 'presentation_ready', 'benchmark_questions': int(benchmark_size), 'metrics': trust_eval.to_dict(orient='records')}, indent=2), encoding='utf-8')
+    (RESULTS_DIR / 'trust_evaluation_summary.json').write_text(json.dumps({'status': 'presentation_ready', 'benchmark_questions': len(benchmark), 'metrics': trust_eval.to_dict(orient='records')}, indent=2), encoding='utf-8')
 
     static_adaptive = win_df[['system', 'recall_at_3', 'risk_weighted_recall_at_3', 'avg_latency_ms', 'avg_compute_units']].copy()
     static_adaptive.columns = ['mode', 'recall_at_3', 'risk_weighted_recall_at_3', 'average_latency_ms', 'average_compute_units']
@@ -297,10 +317,11 @@ def evaluate(benchmark_size: int = 120, corpus_mode: str = 'full_repo', max_docs
     static_adaptive[['mode', 'risk_weighted_recall_at_3']].to_csv(RESULTS_DIR / 'risk_weighted_comparison.csv', index=False)
 
     presentation_summary = {
-        'benchmark_questions': int(benchmark_size),
-        'loaded_documents': int(state['stats'].document_count),
+        'benchmark_questions': len(benchmark),
+        'loaded_documents': len(indexes),
         'corpus_mode': corpus_mode,
-        'supervision_story': {
+        'scope': 'within_document',
+        'historical_corpus': {
             'trainable_documents': 79,
             'manual_seed_documents': 5,
             'weak_supervision_documents': 79,
