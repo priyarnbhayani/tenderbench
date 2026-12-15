@@ -1,10 +1,10 @@
 # TenderBench
 
-Benchmark retrieval and extraction for procurement documents. This companion to RFP Intelligence focuses on evaluation.
+In the first run, 111 of 120 questions had the same wording as a question about another tender. A search for a closing date could easily find the right kind of answer in the wrong contract. TenderBench now searches one tender at a time and checks how much of the supporting text it finds. It accompanies [RFP Document Intelligence](https://github.com/priyarnbhayani/rfp-intelligence) and evaluates retrieval and extraction separately.
 
 Use a separate Python environment and install dependencies with `python -m pip install -r requirements.txt`.
 
-This source selection excludes the original data, credentials and model weights. Some experiments require additional local inputs.
+You can run the tests with the fictional tenders included here. For a full evaluation, bring your own tender documents and labelled passages.
 
 ## What the benchmark measures
 
